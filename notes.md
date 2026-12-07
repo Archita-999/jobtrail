@@ -1,0 +1,1 @@
+Day 1: Hi, Today is day 1 of JobTrail that keeps all record of job applications. I designed basic layout and checked it with different colors.      
