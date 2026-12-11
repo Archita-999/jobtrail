@@ -258,3 +258,5 @@ form.addEventListener("submit", function (event) {
     resetForm();
     companyInput.focus();
 });
+
+renderApplications();
