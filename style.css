@@ -246,6 +246,37 @@ textarea {
     font-size: 0.9rem;
 }
 
+.status-change {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.status-select {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: white;
+}
+
+.form-buttons {
+    flex-direction: row;
+    gap: 10px;
+}
+
+.form-buttons .btn {
+    flex: 1;
+    margin-top: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 /* Mobile */
 @media (max-width: 700px) {
     .stats {

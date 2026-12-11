@@ -14,7 +14,11 @@ const dateInput = document.getElementById("dateApplied");
 const linkInput = document.getElementById("jobLink");
 const notesInput = document.getElementById("notes");
 const applicationList = document.getElementById("applicationList");
+const formTitle = document.getElementById("formTitle");
+const submitBtn = document.getElementById("submitBtn");
+const cancelEditBtn = document.getElementById("cancelEditBtn");
 
+let editingId = null;
 const statTotal = document.getElementById("statTotal");
 const statApplied = document.getElementById("statApplied");
 const statInterview = document.getElementById("statInterview");
@@ -25,6 +29,59 @@ function formatDate(dateString) {
     const date = new Date(dateString + "T00:00:00");
     return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
+
+function resetForm() {
+    editingId = null;
+    form.reset();
+    formTitle.textContent = "Add an application";
+    submitBtn.textContent = "Add application";
+    cancelEditBtn.hidden = true;
+}
+
+function startEdit(id) {
+    const app = applications.find(function (item) {
+        return item.id === id;
+    });
+
+    if (!app) {
+        return;
+    }
+
+    editingId = id;
+    companyInput.value = app.company;
+    roleInput.value = app.role;
+    statusInput.value = app.status;
+    dateInput.value = app.dateApplied;
+    linkInput.value = app.jobLink;
+    notesInput.value = app.notes;
+
+    formTitle.textContent = "Edit application";
+    submitBtn.textContent = "Save changes";
+    cancelEditBtn.hidden = false;
+
+    form.scrollIntoView({ behavior: "smooth" });
+    companyInput.focus();
+}
+
+function deleteApplication(id) {
+    const confirmed = confirm("Delete this application?");
+    if (!confirmed) {
+        return;
+    }
+
+    applications = applications.filter(function (app) {
+        return app.id !== id;
+    });
+
+    if (editingId === id) {
+        resetForm();
+    }
+
+    saveApplications();
+    renderApplications();
+}
+
+cancelEditBtn.addEventListener("click", resetForm);
 
 function updateStats() {
     statTotal.textContent = applications.length;
@@ -98,6 +155,35 @@ function renderApplications() {
             main.appendChild(link);
         }
 
+        const statusChange = document.createElement("div");
+        statusChange.className = "status-change";
+
+        const statusLabel = document.createElement("span");
+        statusLabel.textContent = "Move to:";
+
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "status-select";
+        statusSelect.setAttribute("aria-label", `Change status for ${app.company}`);
+
+        ["Saved", "Applied", "Interview", "Offer", "Rejected"].forEach(function (statusName) {
+            const option = document.createElement("option");
+            option.value = statusName;
+            option.textContent = statusName;
+            if (statusName === app.status) {
+                option.selected = true;
+            }
+            statusSelect.appendChild(option);
+        });
+        statusSelect.addEventListener("change", function () {
+            app.status = statusSelect.value;
+            saveApplications();
+            renderApplications();
+        });
+
+        statusChange.appendChild(statusLabel);
+        statusChange.appendChild(statusSelect);
+        main.appendChild(statusChange);
+
         const badge = document.createElement("span");
         badge.className = `badge badge-${app.status.toLowerCase()}`;
         badge.textContent = app.status;
@@ -110,10 +196,18 @@ function renderApplications() {
         editBtn.className = "btn btn-small btn-edit";
         editBtn.textContent = "Edit";
 
+        editBtn.addEventListener("click", function () {
+            startEdit(app.id);
+        });
+
         const deleteBtn = document.createElement("button");
         deleteBtn.type = "button";
         deleteBtn.className = "btn btn-small btn-delete";
         deleteBtn.textContent = "Delete";
+
+        deleteBtn.addEventListener("click", function () {
+            deleteApplication(app.id);
+        });
 
         actions.appendChild(editBtn);
         actions.appendChild(deleteBtn);
@@ -136,22 +230,31 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
-    const newApplication = {
-        id: Date.now(),
-        company: company,
-        role: role,
-        status: statusInput.value,
-        dateApplied: dateInput.value,
-        jobLink: linkInput.value.trim(),
-        notes: notesInput.value.trim()
-    };
+    if (editingId === null) {
+        const newApplication = {
+            id: Date.now(),
+            company: company,
+            role: role,
+            status: statusInput.value,
+            dateApplied: dateInput.value,
+            jobLink: linkInput.value.trim(),
+            notes: notesInput.value.trim()
+        };
+        applications.unshift(newApplication);
+    } else {
+        const existing = applications.find(function (item) {
+            return item.id === editingId;
+        });
+        existing.company = company;
+        existing.role = role;
+        existing.status = statusInput.value;
+        existing.dateApplied = dateInput.value;
+        existing.jobLink = linkInput.value.trim();
+        existing.notes = notesInput.value.trim();
+    }
 
-    applications.unshift(newApplication);
     saveApplications();
     renderApplications();
-
-    form.reset();
+    resetForm();
     companyInput.focus();
 });
-
-renderApplications();
