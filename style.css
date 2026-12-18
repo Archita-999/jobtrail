@@ -1,14 +1,31 @@
+
+/* ========================================
+   1. ROOT VARIABLES
+======================================== */
+
 :root {
     --primary: #7e63c8;
-    --primary-dark: #2f5243;
+    --primary-dark: #6047a8;
+    --primary-light: #f0ebfc;
+
     --bg: #f5f7f6;
     --surface: #ffffff;
+
     --text: #1f2933;
     --muted: #5b6770;
     --border: #d8dfdc;
+
+    --success: #1b7a45;
+    --danger: #c0392b;
+
     --radius: 10px;
     --font: Arial, Helvetica, sans-serif;
 }
+
+
+/* ========================================
+   2. GLOBAL STYLES
+======================================== */
 
 * {
     margin: 0;
@@ -29,6 +46,18 @@ body {
     padding: 0 20px;
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+
+/* ========================================
+   3. HEADER
+======================================== */
+
 .app-header {
     background: var(--primary);
     color: white;
@@ -38,9 +67,21 @@ body {
 
 .app-header h1 {
     font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
-/* Stats */
+.app-header p {
+    margin-top: 4px;
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+
+/* ========================================
+   4. DASHBOARD STATISTICS
+======================================== */
+
 .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -52,8 +93,14 @@ body {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 18px;
     text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
 .stat-number {
@@ -68,30 +115,35 @@ body {
     font-size: 0.9rem;
 }
 
-/* Form panel */
+
+/* ========================================
+   5. FORM PANEL
+======================================== */
+
 .panel {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
+    padding: 24px;
     margin-bottom: 24px;
 }
 
 .panel h2 {
-    margin-bottom: 16px;
-    font-size: 1.2rem;
+    margin-bottom: 18px;
+    font-size: 1.25rem;
+    font-weight: 700;
 }
 
 .form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .field.full {
@@ -100,67 +152,118 @@ body {
 
 label {
     font-size: 0.9rem;
-    font-weight: bold;
+    font-weight: 600;
+    color: var(--text);
 }
+
+
+/* ========================================
+   6. INPUTS AND TEXTAREA
+======================================== */
 
 input,
 select,
 textarea {
-    padding: 10px;
+    width: 100%;
+    padding: 11px 12px;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 1rem;
+    border-radius: 7px;
+    font-size: 0.95rem;
     font-family: inherit;
+    color: var(--text);
     background: white;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9aa3aa;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(126, 99, 200, 0.12);
+}
+
+
+/* ========================================
+   7. BUTTONS
+======================================== */
 
 .btn {
-    padding: 12px 24px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 11px 22px;
     background: var(--primary);
     color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 1rem;
+    border: 1px solid var(--primary);
+    border-radius: 7px;
+    font-size: 0.95rem;
+    font-weight: 600;
     cursor: pointer;
+    transition: background 0.2s ease,
+                transform 0.2s ease;
 }
 
-.app-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+.btn:not(.btn-edit):hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
 }
 
-.btn-small {
-    padding: 8px 14px;
-    font-size: 0.9rem;
-    margin-top: 0;
+.btn:active {
+    transform: scale(0.98);
 }
 
 .btn-edit {
     background: white;
     color: var(--primary);
-    border: 2px solid var(--primary);
+    border: 1px solid var(--primary);
 }
 
 .btn-edit:hover {
-    background: var(--primary);
-    color: white;
+    background: var(--primary-light);
+    color: var(--primary-dark);
 }
 
 .btn-delete {
-    background: #c0392b;
+    background: var(--danger);
     color: white;
+    border: 1px solid var(--danger);
 }
 
 .btn-delete:hover {
     background: #962d22;
+    border-color: #962d22;
 }
 
-.btn:hover {
-    background: var(--primary-dark);
+
+/* Form buttons */
+
+.form-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
 }
 
-/* Toolbar */
+.form-buttons .btn {
+    flex: 1;
+}
+
+
+/* ========================================
+   8. SEARCH AND FILTER TOOLBAR
+======================================== */
+
 .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -173,123 +276,229 @@ textarea {
     min-width: 200px;
 }
 
-/* Application cards */
-.app-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
+.toolbar select {
+    width: auto;
+    min-width: 145px;
+}
+
+
+/* ========================================
+   9. RESULT COUNT
+======================================== */
+
+.result-count {
+    color: var(--muted);
+    font-size: 0.9rem;
     margin-bottom: 12px;
 }
 
-.app-card h3 {
+
+/* ========================================
+   10. APPLICATION CARDS
+======================================== */
+
+.app-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    padding: 18px;
+    margin-bottom: 12px;
+
+    transition: box-shadow 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.app-card:hover {
+    border-color: #c5b7e9;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.app-main h3 {
     font-size: 1.1rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .role {
     color: var(--text);
+    font-size: 0.95rem;
 }
 
 .meta {
     color: var(--muted);
-    font-size: 0.9rem;
-}
-
-/* Status badges */
-.badge {
-    padding: 4px 12px;
-    border-radius: 20px;
     font-size: 0.85rem;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-.badge-saved     { background: #e8eef5; color: #2c4a6e; }
-.badge-applied   { background: #e3efff; color: #1d4e89; }
-.badge-interview { background: #fff3d6; color: #7a5200; }
-.badge-offer     { background: #d9f2e3; color: #1b5e38; }
-.badge-rejected  { background: #fbe1e1; color: #8a1f1f; }
-
-/* Footer */
-.app-footer {
-    text-align: center;
-    color: var(--muted);
-    padding: 32px 0;
-}
-
-/* Keyboard focus */
-:focus-visible {
-    outline: 3px solid #f2b705;
-    outline-offset: 2px;
-}
-
-.empty-state {
-    text-align: center;
-    color: var(--muted);
-    padding: 24px;
-    background: var(--surface);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius);
+    margin-top: 3px;
 }
 
 .notes {
     color: var(--muted);
     font-size: 0.9rem;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
 }
 
 .app-main a {
+    display: inline-block;
     color: var(--primary);
     font-size: 0.9rem;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
 }
+
+.app-main a:hover {
+    color: var(--primary-dark);
+}
+
+
+/* ========================================
+   11. STATUS CHANGE
+======================================== */
 
 .status-change {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
-    margin-top: 8px;
+    margin-top: 12px;
     font-size: 0.9rem;
     color: var(--muted);
 }
 
 .status-select {
-    padding: 4px 8px;
+    width: auto;
+    min-width: 115px;
+    padding: 6px 9px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     background: white;
 }
 
-.form-buttons {
-    flex-direction: row;
-    gap: 10px;
+
+/* ========================================
+   12. STATUS BADGES
+======================================== */
+
+.badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.form-buttons .btn {
-    flex: 1;
-    margin-top: 0;
+.badge-saved {
+    background: #e8eef5;
+    color: #2c4a6e;
+}
+
+.badge-applied {
+    background: #e3efff;
+    color: #1d4e89;
+}
+
+.badge-interview {
+    background: #fff3d6;
+    color: #7a5200;
+}
+
+.badge-offer {
+    background: #d9f2e3;
+    color: #1b5e38;
+}
+
+.badge-rejected {
+    background: #fbe1e1;
+    color: #8a1f1f;
+}
+
+
+/* ========================================
+   13. EDIT AND DELETE ACTIONS
+======================================== */
+
+.app-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.btn-small {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+}
+
+
+/* ========================================
+   14. EMPTY STATE
+======================================== */
+
+.empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px 20px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+
+/* ========================================
+   15. FOOTER
+======================================== */
+
+.app-footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 32px 20px;
+    font-size: 0.9rem;
+}
+
+
+/* ========================================
+   16. ACCESSIBILITY
+======================================== */
+
+:focus-visible {
+    outline: 3px solid #f2b705;
+    outline-offset: 3px;
 }
 
 [hidden] {
     display: none !important;
 }
 
-/* Mobile */
+
+/* ========================================
+   17. TABLET RESPONSIVENESS
+======================================== */
+
 @media (max-width: 700px) {
+
     .stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .form-grid {
-        grid-template-columns: minmax(0, 1fr);
     }
 
     .app-card {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .app-card > * {
+        max-width: 100%;
     }
 
     .app-actions {
@@ -298,7 +507,78 @@ textarea {
 
     .app-actions .btn {
         flex: 1;
-        min-height: 44px;
+        min-height: 42px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+    }
+
+    .toolbar input,
+    .toolbar select {
+        width: 100%;
     }
 }
 
+
+/* ========================================
+   18. MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 0 14px;
+    }
+
+    .app-header {
+        padding: 22px 0;
+    }
+
+    .app-header h1 {
+        font-size: 1.7rem;
+    }
+
+    .app-header p {
+        font-size: 0.85rem;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 13px;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .stat {
+        padding: 13px 8px;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+    }
+
+    .app-card {
+        padding: 14px;
+    }
+
+    .form-buttons {
+        flex-direction: column;
+    }
+
+    .form-buttons .btn {
+        width: 100%;
+        min-height: 44px;
+    }
+
+}
