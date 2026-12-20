@@ -6,6 +6,8 @@ function saveApplications() {
     localStorage.setItem("jobtrail_applications", JSON.stringify(applications));
 }
 
+const VALID_STATUSES = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
+
 
 // ---------- Elements ----------
 const form = document.getElementById("applicationForm");
@@ -23,6 +25,10 @@ const resultCount = document.getElementById("resultCount");
 const cancelEditBtn = document.getElementById("cancelEditBtn");
 const formTitle = document.getElementById("formTitle");
 const submitBtn = document.getElementById("submitBtn");
+const exportBtn = document.getElementById("exportBtn");
+const importBtn = document.getElementById("importBtn");
+const importInput = document.getElementById("importInput");
+const dataMessage = document.getElementById("dataMessage");
 
 let editingId = null;
 
@@ -128,15 +134,7 @@ function getVisibleApplications() {
     return result;
 }
 
-dateInput.max = getTodayString();
-
-function getTodayString() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const day = String(now.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-}
+dateInput.max = daysAgoString(0);
 
 function updateStats() {
     statTotal.textContent = applications.length;
@@ -154,26 +152,154 @@ function updateStats() {
     }).length;
 }
 
+function getDaysSince(dateString) {
+    const then = new Date(dateString + "T00:00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.floor((today - then) / (1000 * 60 * 60 * 24));
+}
+
+function daysAgoString(days) {
+    const date = new Date();
+    date.setDate(date.getDate() - days);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+
+function loadSampleData() {
+    const samples = [
+        { company: "Northwind Digital", role: "Frontend Developer Intern", status: "Applied", daysAgo: 9, notes: "Applied through the careers page." },
+        { company: "Bright Labs", role: "UI Developer Trainee", status: "Interview", daysAgo: 5, notes: "Technical round on Friday." },
+        { company: "Pixel Studio", role: "UI/UX Design Intern", status: "Offer", daysAgo: 3, notes: "Reply by Monday." },
+        { company: "Cloudnine Systems", role: "Junior Web Developer", status: "Saved", daysAgo: 1, notes: "Deadline next week." },
+        { company: "Example Tech", role: "Frontend Intern", status: "Rejected", daysAgo: 14, notes: "" }
+    ];
+
+    const newItems = samples.map(function (item, index) {
+        return {
+            id: Date.now() + index,
+            company: item.company,
+            role: item.role,
+            status: item.status,
+            dateApplied: daysAgoString(item.daysAgo),
+            jobLink: "",
+            notes: item.notes
+        };
+    });
+
+    applications = newItems.concat(applications);
+    saveApplications();
+    renderApplications();
+}
+
+function showDataMessage(message) {
+    dataMessage.textContent = message;
+}
+
+function exportData() {
+    if (applications.length === 0) {
+        showDataMessage("Nothing to export yet.");
+        return;
+    }
+
+    const dataText = JSON.stringify(applications, null, 2);
+    const blob = new Blob([dataText], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "jobtrail-backup.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+    showDataMessage("Backup downloaded.");
+}
+
+function isValidApplication(item) {
+    return item
+        && typeof item.company === "string"
+        && typeof item.role === "string"
+        && VALID_STATUSES.includes(item.status);
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) {
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.addEventListener("load", function () {
+        try {
+            const imported = JSON.parse(reader.result);
+
+            if (!Array.isArray(imported) || !imported.every(isValidApplication)) {
+                showDataMessage("This file is not a valid JobTrail backup.");
+                return;
+            }
+
+            const confirmed = confirm(`Replace your ${applications.length} current applications with ${imported.length} from this file?`);
+            if (!confirmed) {
+                return;
+            }
+
+            applications = imported.map(function (item, index) {
+                return {
+                    id: Date.now() + index,
+                    company: item.company,
+                    role: item.role,
+                    status: item.status,
+                    dateApplied: /^\d{4}-\d{2}-\d{2}$/.test(item.dateApplied) ? item.dateApplied : "",
+                    jobLink: typeof item.jobLink === "string" ? item.jobLink : "",
+                    notes: typeof item.notes === "string" ? item.notes : ""
+                };
+            });
+
+            saveApplications();
+            renderApplications();
+            showDataMessage(`Imported ${applications.length} applications.`);
+        } catch (error) {
+            showDataMessage("Could not read this file.");
+        }
+    });
+
+    reader.readAsText(file);
+    importInput.value = "";
+}
 
 // ---------- Render ----------
 function renderApplications() {
     const visible = getVisibleApplications();
+    resultCount.textContent =
+    `Showing ${visible.length} of ${applications.length} applications`;
 
     applicationList.innerHTML = "";
     updateStats();
 
-    if (applications.length === 0) {
+        if (applications.length === 0) {
         resultCount.textContent = "";
 
-        const empty = document.createElement("p");
+        const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.textContent = "No applications yet. Add your first one above.";
+
+        const text = document.createElement("p");
+        text.textContent = "No applications yet. Add your first one above, or try some sample data.";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "btn btn-small";
+        loadBtn.textContent = "Load sample data";
+        loadBtn.addEventListener("click", loadSampleData);
+
+        empty.appendChild(text);
+        empty.appendChild(loadBtn);
         applicationList.appendChild(empty);
         return;
     }
-
-    resultCount.textContent = `Showing ${visible.length} of ${applications.length} applications`;
-
     if (visible.length === 0) {
         const noMatch = document.createElement("p");
         noMatch.className = "empty-state";
@@ -209,6 +335,13 @@ function renderApplications() {
         main.appendChild(company);
         main.appendChild(role);
         main.appendChild(meta);
+
+                if (app.status === "Applied" && app.dateApplied && getDaysSince(app.dateApplied) >= 7) {
+            const followUp = document.createElement("p");
+            followUp.className = "followup";
+            followUp.textContent = `Applied ${getDaysSince(app.dateApplied)} days ago. Time to follow up.`;
+            main.appendChild(followUp);
+        }
 
         if (app.notes) {
             const notes = document.createElement("p");
@@ -341,5 +474,10 @@ form.addEventListener("submit", function (event) {
 searchInput.addEventListener("input", renderApplications);
 statusFilter.addEventListener("change", renderApplications);
 sortSelect.addEventListener("change", renderApplications);
+exportBtn.addEventListener("click", exportData);
+importBtn.addEventListener("click", function () {
+    importInput.click();
+});
+importInput.addEventListener("change", importData);
 
 renderApplications();

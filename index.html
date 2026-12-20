@@ -91,11 +91,19 @@
             <p id="resultCount" class="result-count" aria-live="polite"></p>
             <div id="applicationList">
                 <!--Sample card for styling. Javascript will replace this on Day 15. -->
-                
-                </article>
             </div>
         </section>
+
+        <section class="data-tools" aria-label="Backup">
+            <button type="button" class="btn btn-small btn-edit" id="exportBtn">Export data</button>
+            <button type="button" class="btn btn-small btn-edit" id="importBtn">Import data</button>
+            <input type="file" id="importInput" accept=".json,application/json" hidden>
+            <p id="dataMessage" class="data-message" aria-live="polite"></p>
+        </section>
+        
     </main>
+
+
 
     <footer class="app-footer">
         <p>Made by Archita Patel with HTML, CSS, and JavaScript</p>
