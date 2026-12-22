@@ -1,16 +1,33 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>JobTrail | Job Application Tracker</title>
-    <meta name="description" content="Track every job application in one place. Built with HTML, CSS and JavaScript.">
+
+    <meta name="description"
+        content="Track every job application in one place. Built with HTML, CSS and JavaScript.">
+
+    <!-- Favicon -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%237f64c8%22/><text x=%2250%22 y=%2272%22 font-size=%2270%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22>J</text></svg>">
+
+    <!-- CSS -->
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="data:,">
 </head>
 
 <body>
+
+    <!-- Message when JavaScript is disabled -->
+    <noscript>
+        <p class="empty-state">
+            JobTrail needs JavaScript to work. Please turn it on in your browser.
+        </p>
+    </noscript>
+
     <header class="app-header">
         <div class="container">
             <h1>JobTrail</h1>
@@ -19,31 +36,52 @@
     </header>
 
     <main class="container">
+
+        <!-- Statistics -->
         <section class="stats" aria-label="Summary">
-            <div class="stat"><span class="stat-number" id="statTotal">0</span><span class="stat-label">Total</span>
+
+            <div class="stat">
+                <span class="stat-number" id="statTotal">0</span>
+                <span class="stat-label">Total</span>
             </div>
-            <div class="stat"><span class="stat-number" id="statApplied">0</span><span class="stat-label">Applied</span>
+
+            <div class="stat">
+                <span class="stat-number" id="statApplied">0</span>
+                <span class="stat-label">Applied</span>
             </div>
-            <div class="stat"><span class="stat-number" id="statInterview">0</span><span
-                    class="stat-label">Interviews</span></div>
-            <div class="stat"><span class="stat-number" id="statOffer">0</span><span class="stat-label">Offers</span>
+
+            <div class="stat">
+                <span class="stat-number" id="statInterview">0</span>
+                <span class="stat-label">Interviews</span>
             </div>
+
+            <div class="stat">
+                <span class="stat-number" id="statOffer">0</span>
+                <span class="stat-label">Offers</span>
+            </div>
+
         </section>
 
+        <!-- Application Form -->
         <section class="panel" aria-labelledby="formTitle">
+
             <h2 id="formTitle">Add an application</h2>
+
             <form id="applicationForm" class="form-grid">
+
                 <div class="field">
                     <label for="company">Company</label>
-                    <input type="text" id="company" required autocomplete="off">
+                    <input type="text" id="company" required autocomplete="organization">
                 </div>
+
                 <div class="field">
                     <label for="role">Role</label>
                     <input type="text" id="role" required autocomplete="off">
                 </div>
+
                 <div class="field">
                     <label for="status">Status</label>
-                    <select id="status" autocomplete="off">
+                    <select id="status">
                         <option value="Saved">Saved</option>
                         <option value="Applied" selected>Applied</option>
                         <option value="Interview">Interview</option>
@@ -51,29 +89,45 @@
                         <option value="Rejected">Rejected</option>
                     </select>
                 </div>
+
                 <div class="field">
                     <label for="dateApplied">Date Applied (optional)</label>
-                    <input type="date" id="dateApplied" autocomplete="off">
+                    <input type="date" id="dateApplied">
                 </div>
+
                 <div class="field full">
                     <label for="jobLink">Job link (optional)</label>
-                    <input type="url" id="jobLink" placeholder="https://" autocomplete="off">
+                    <input type="url" id="jobLink" placeholder="https://" autocomplete="url">
                 </div>
+
                 <div class="field full">
                     <label for="notes">Notes (optional)</label>
                     <textarea id="notes" rows="3"></textarea>
                 </div>
+
                 <div class="field full form-buttons">
-                    <button type="submit" class="btn" id="submitBtn">Add application</button>
-                    <button type="button" class="btn btn-edit" id="cancelEditBtn" hidden>Cancel</button>
+                    <button type="submit" class="btn" id="submitBtn">
+                        Add application
+                    </button>
+
+                    <button type="button" class="btn btn-edit" id="cancelEditBtn" hidden>
+                        Cancel
+                    </button>
                 </div>
+
             </form>
         </section>
 
+        <!-- Search and Filters -->
         <section class="toolbar" aria-label="Search and filters">
-            <input type="search" id="searchInput" placeholder="Search company or role"
-                aria-label="Search company or role" autocomplete="off">
-            <select id="statusFilter" aria-label="Filter by status" autocomplete="off">
+
+            <input type="search"
+                id="searchInput"
+                placeholder="Search company or role"
+                aria-label="Search company or role"
+                autocomplete="off">
+
+            <select id="statusFilter" aria-label="Filter by status">
                 <option value="All">All statuses</option>
                 <option value="Saved">Saved</option>
                 <option value="Applied">Applied</option>
@@ -81,34 +135,56 @@
                 <option value="Offer">Offer</option>
                 <option value="Rejected">Rejected</option>
             </select>
-            <select id="sortSelect" aria-label="Sort applications" autocomplete="off">
+
+            <select id="sortSelect" aria-label="Sort applications">
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
             </select>
+
         </section>
 
+        <!-- Applications List -->
         <section aria-label="Applications">
+
             <p id="resultCount" class="result-count" aria-live="polite"></p>
+
             <div id="applicationList">
-                <!--Sample card for styling. Javascript will replace this on Day 15. -->
+                <!-- JavaScript will render application cards here. -->
             </div>
+
         </section>
 
+        <!-- Data Backup Tools -->
         <section class="data-tools" aria-label="Backup">
-            <button type="button" class="btn btn-small btn-edit" id="exportBtn">Export data</button>
-            <button type="button" class="btn btn-small btn-edit" id="importBtn">Import data</button>
-            <input type="file" id="importInput" accept=".json,application/json" hidden>
+
+            <button type="button" class="btn btn-small btn-edit" id="exportBtn">
+                Export data
+            </button>
+
+            <button type="button" class="btn btn-small btn-edit" id="importBtn">
+                Import data
+            </button>
+
+            <input
+                type="file"
+                id="importInput"
+                accept=".json,application/json"
+                aria-label="Choose JSON file to import"
+                hidden>
+
             <p id="dataMessage" class="data-message" aria-live="polite"></p>
+
         </section>
-        
+
     </main>
 
-
-
+    <!-- Footer -->
     <footer class="app-footer">
         <p>Made by Archita Patel with HTML, CSS, and JavaScript</p>
     </footer>
-    <script src="script.js"></script>
-</body>
 
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
 </html>

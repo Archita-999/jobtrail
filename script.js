@@ -1,9 +1,22 @@
 
 // ---------- Data ----------
-let applications = JSON.parse(localStorage.getItem("jobtrail_applications")) || [];
+function loadApplications() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jobtrail_applications"));
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+let applications = loadApplications();
 
 function saveApplications() {
-    localStorage.setItem("jobtrail_applications", JSON.stringify(applications));
+    try {
+        localStorage.setItem("jobtrail_applications", JSON.stringify(applications));
+    } catch (error) {
+        showDataMessage("Could not save. Browser storage may be full or blocked.");
+    }
 }
 
 const VALID_STATUSES = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
@@ -402,6 +415,7 @@ function renderApplications() {
         editBtn.type = "button";
         editBtn.className = "btn btn-small btn-edit";
         editBtn.textContent = "Edit";
+        editBtn.setAttribute("aria-label", `Edit ${app.company}, ${app.role}`);
 
         editBtn.addEventListener("click", function () {
             startEdit(app.id);
@@ -411,6 +425,7 @@ function renderApplications() {
         deleteBtn.type = "button";
         deleteBtn.className = "btn btn-small btn-delete";
         deleteBtn.textContent = "Delete";
+        deleteBtn.setAttribute("aria-label", `Delete ${app.company}, ${app.role}`);
 
         deleteBtn.addEventListener("click", function () {
             deleteApplication(app.id);

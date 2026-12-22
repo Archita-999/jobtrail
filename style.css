@@ -489,10 +489,18 @@ textarea:focus {
     outline-offset: 3px;
 }
 
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+    outline: 3px solid #f2b705;
+    outline-offset: 3px;
+}
+
 [hidden] {
     display: none !important;
 }
-
 
 /* ========================================
    17. TABLET RESPONSIVENESS
@@ -605,4 +613,34 @@ textarea:focus {
         min-height: 44px;
     }
 
+    .btn {
+    min-height: 44px;
+    }
+
+}
+
+/* Prevent horizontal overflow */
+html,
+body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.container,
+.panel,
+.app-card {
+    min-width: 0;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
